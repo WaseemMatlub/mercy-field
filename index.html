@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#9a2274">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Mercy Appeal Field</title>
+<style>
+  :root { --mag:#9a2274; --teal:#3c6f78; --ink:#222; --mut:#666; --line:#ddd; --bg:#f6f3f5; --good:#1f7a3d; --warn:#9a5a00; --bad:#b3261e; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.45; }
+  html[dir=rtl] body { font-family:"Noto Nastaliq Urdu",Tahoma,sans-serif; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:8px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; position:sticky; top:0; z-index:5; }
+  header img { height:44px; }
+  .langs button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 9px; font-size:14px; min-height:36px; margin-inline-start:3px; }
+  .langs button.on { border-color:var(--mag); color:var(--mag); font-weight:700; }
+  .net { padding:9px 14px; font-size:15px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .net.off { background:#fff3df; color:var(--warn); } .net.on { background:#e6f4ea; color:var(--good); } .net.busy { background:#eef5f6; color:var(--teal); }
+  .net button { border:0; background:#fff; color:inherit; border-radius:8px; padding:8px 12px; font-weight:700; min-height:40px; }
+  main { max-width:560px; margin:0 auto; padding:16px 14px 90px; }
+  h1 { font-size:24px; margin:6px 0 12px; color:var(--mag); }
+  h2 { font-size:18px; margin:22px 0 8px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  input, textarea, select { width:100%; font-size:18px; padding:12px; border:1px solid #bbb; border-radius:10px; background:#fff; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline:3px solid var(--mag); outline-offset:2px; }
+  textarea { min-height:80px; }
+  .codebox { font-size:26px; font-weight:800; letter-spacing:1px; text-align:center; text-transform:uppercase; }
+  .btn { display:block; width:100%; border:0; border-radius:12px; padding:16px; font-size:18px; font-weight:700; margin:10px 0; cursor:pointer; min-height:54px; }
+  .btn.mag { background:var(--mag); color:#fff; } .btn.teal { background:var(--teal); color:#fff; }
+  .btn.line { background:#fff; color:var(--ink); border:1.5px solid #bbb; }
+  .btn.small { display:inline-block; width:auto; padding:9px 14px; font-size:15px; min-height:44px; margin:4px 6px 4px 0; }
+  .btn.danger { background:#fff; color:var(--bad); border:1.5px solid var(--bad); }
+  .btn:disabled { opacity:.5; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin:10px 0; }
+  .card[role=button] { cursor:pointer; }
+  .code { font-weight:800; font-size:19px; letter-spacing:.5px; }
+  .mut { color:var(--mut); font-size:15px; }
+  .pill { display:inline-block; font-size:13px; padding:3px 9px; border-radius:999px; background:#eee; margin-inline-start:6px; vertical-align:middle; font-weight:600; }
+  .p-wait { background:#fff3df; color:var(--warn); } .p-ok { background:#e6f4ea; color:var(--good); } .p-bad { background:#fdecea; color:var(--bad); } .p-busy { background:#eef5f6; color:var(--teal); }
+  .slip { background:#fdf3f9; border:2px dashed var(--mag); border-radius:10px; padding:12px; margin:12px 0; }
+  .slip b { font-size:20px; display:block; }
+  .grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:10px 0; }
+  .th { position:relative; background:#ddd; border-radius:8px; aspect-ratio:1; overflow:hidden; }
+  .th img, .th video { width:100%; height:100%; object-fit:cover; display:block; }
+  .th .x { position:absolute; top:4px; inset-inline-end:4px; width:34px; height:34px; border-radius:50%; border:0; background:rgba(0,0,0,.7); color:#fff; font-size:20px; }
+  .th .st { position:absolute; inset-inline:0; bottom:0; font-size:12px; padding:3px 5px; background:rgba(0,0,0,.65); color:#fff; }
+  .msg { padding:12px; border-radius:10px; margin:10px 0; white-space:pre-wrap; }
+  .msg.err { background:#fdecea; color:var(--bad); } .msg.ok { background:#e6f4ea; color:var(--good); } .msg.info { background:#eef5f6; color:var(--teal); } .msg.warn { background:#fff3df; color:var(--warn); }
+  .done { text-align:center; padding:24px 6px; } .done .tick { font-size:60px; color:var(--good); line-height:1; }
+  .hidden { display:none !important; }
+  .bar { height:6px; background:#e3e3e3; border-radius:3px; overflow:hidden; margin-top:6px; } .bar i { display:block; height:100%; background:var(--teal); }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Mercy Appeal">
+  <div class="langs"><button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="ur">اردو</button></div>
+</header>
+<div id="net" class="net hidden"></div>
+<main id="app"><p class="mut">…</p></main>
+<script src="config.js"></script>
+<script src="queue.js"></script>
+<script>
+{
+const T = {
+  en: { signin:'Sign in', name:'Your name', pin:'Your PIN', needNet:'You need signal to sign in the first time.',
+    upload:'Upload evidence', typeCode:'Type the ID code', open:'Open', install:'Install the app on this phone',
+    offline:'No signal. Your work is saved on this phone.', online:'Online', waitingN:'{n} waiting to send', sendingN:'Sending… {a} of {b} files',
+    allSent:'Everything is sent ✓', sendNow:'Send now', waitingTitle:'Waiting to send', sentTitle:"What I've sent", tapAdd:'Tap one to add more photos or videos.',
+    notFound:'No project found with ID code {c}. Check the code.', notCode:'That does not look like an ID code. It looks like MA-WP-0490.',
+    unknownOffline:'No signal, so this code cannot be checked now. You can still take the photos: they will be checked and sent when you have signal.',
+    continueAnyway:'Continue anyway', already:'You have already sent this one.', alreadyText:'{n} files sent, last on {d}.\n\nIf you typed this code by mistake, go back. If you want to add more photos or videos, continue.',
+    addMore:'Yes, add more photos or videos', goBack:'No, go back', back:'Back', showName:'Show this name in the photo or video:',
+    group:'Group distribution for {n} donors', groupText:'One set of photos and videos goes to all of them.', notes:'Instructions',
+    redo:'Mercy Appeal asked you to redo this:', takePhoto:'Take photo or video', fromPhone:'Choose from phone',
+    note:'Message for Mercy Appeal (optional)', save:'Save and send {n} files', tooBig:'Too big (over 20 MB). Record a shorter video.',
+    saved:'Saved on your phone ✓', savedOnline:'Sending now. You can close the app: it keeps sending.', savedOffline:'It will send by itself when you have signal. You can close the app.',
+    another:'Upload for another project', addMoreTo:'Add more to {c}', ready:'Ready', waiting:'Waiting', uploading:'Sending…', sent:'Sent ✓', failed:'Problem',
+    files:'{n} files', jobError:'Needs your attention:', removeFile:'Remove this file', tryAgain:'Try again', deleteSend:'Delete this send',
+    stWaiting:'Being checked', stApproved:'Approved', stRedo:'Please redo', stQueued:'On this phone', signout:'Sign out', signedOut:'Please sign in again to keep sending.',
+    leave:'Some files are not saved yet.' },
+  fr: { signin:'Se connecter', name:'Votre nom', pin:'Votre code PIN', needNet:'Il faut du réseau pour la première connexion.',
+    upload:'Envoyer des preuves', typeCode:'Saisissez le code ID', open:'Ouvrir', install:"Installer l'application sur ce téléphone",
+    offline:'Pas de réseau. Votre travail est gardé sur ce téléphone.', online:'En ligne', waitingN:'{n} en attente d’envoi', sendingN:'Envoi… {a} sur {b} fichiers',
+    allSent:'Tout est envoyé ✓', sendNow:'Envoyer', waitingTitle:'En attente d’envoi', sentTitle:"Ce que j'ai envoyé", tapAdd:'Touchez pour ajouter des photos ou vidéos.',
+    notFound:'Aucun projet avec le code {c}. Vérifiez le code.', notCode:'Ce n’est pas un code ID. Exemple : MA-WP-0490.',
+    unknownOffline:'Pas de réseau : ce code ne peut pas être vérifié maintenant. Vous pouvez quand même prendre les photos : elles seront vérifiées et envoyées quand il y aura du réseau.',
+    continueAnyway:'Continuer quand même', already:'Vous avez déjà envoyé celui-ci.', alreadyText:'{n} fichiers envoyés, le dernier le {d}.\n\nSi vous avez tapé ce code par erreur, revenez en arrière. Pour ajouter des photos ou vidéos, continuez.',
+    addMore:'Oui, ajouter des photos ou vidéos', goBack:'Non, revenir', back:'Retour', showName:'Montrez ce nom sur la photo ou la vidéo :',
+    group:'Distribution pour {n} donateurs', groupText:'Les mêmes photos et vidéos vont à tous.', notes:'Instructions',
+    redo:'Mercy Appeal vous demande de refaire :', takePhoto:'Prendre photo ou vidéo', fromPhone:'Choisir dans le téléphone',
+    note:'Message pour Mercy Appeal (facultatif)', save:'Enregistrer et envoyer {n} fichiers', tooBig:'Trop lourd (plus de 20 Mo). Filmez plus court.',
+    saved:'Enregistré sur votre téléphone ✓', savedOnline:"Envoi en cours. Vous pouvez fermer l'application : l'envoi continue.", savedOffline:"L'envoi se fera tout seul quand il y aura du réseau. Vous pouvez fermer l'application.",
+    another:'Envoyer pour un autre projet', addMoreTo:'Ajouter à {c}', ready:'Prêt', waiting:'En attente', uploading:'Envoi…', sent:'Envoyé ✓', failed:'Problème',
+    files:'{n} fichiers', jobError:'À corriger :', removeFile:'Retirer ce fichier', tryAgain:'Réessayer', deleteSend:'Supprimer cet envoi',
+    stWaiting:'En vérification', stApproved:'Approuvé', stRedo:'À refaire', stQueued:'Sur ce téléphone', signout:'Se déconnecter', signedOut:'Reconnectez-vous pour continuer l’envoi.',
+    leave:'Certains fichiers ne sont pas encore enregistrés.' },
+  ur: { signin:'سائن اِن کریں', name:'آپ کا نام', pin:'آپ کا پن', needNet:'پہلی بار سائن اِن کے لیے سگنل ضروری ہے۔',
+    upload:'ثبوت اپ لوڈ کریں', typeCode:'آئی ڈی کوڈ لکھیں', open:'کھولیں', install:'یہ ایپ فون پر انسٹال کریں',
+    offline:'سگنل نہیں ہے۔ آپ کا کام اس فون میں محفوظ ہے۔', online:'آن لائن', waitingN:'{n} بھیجنا باقی', sendingN:'بھیجا جا رہا ہے… {b} میں سے {a} فائلیں',
+    allSent:'سب کچھ بھیج دیا گیا ✓', sendNow:'ابھی بھیجیں', waitingTitle:'بھیجنا باقی', sentTitle:'جو میں نے بھیجا', tapAdd:'مزید تصاویر یا ویڈیوز شامل کرنے کے لیے دبائیں۔',
+    notFound:'آئی ڈی کوڈ {c} کا کوئی پروجیکٹ نہیں ملا۔ کوڈ چیک کریں۔', notCode:'یہ آئی ڈی کوڈ نہیں لگتا۔ مثال: MA-WP-0490',
+    unknownOffline:'سگنل نہیں ہے، اس لیے یہ کوڈ ابھی چیک نہیں ہو سکتا۔ آپ پھر بھی تصاویر لے سکتے ہیں: سگنل آنے پر یہ چیک ہو کر بھیج دی جائیں گی۔',
+    continueAnyway:'پھر بھی جاری رکھیں', already:'آپ یہ پہلے بھیج چکے ہیں۔', alreadyText:'{n} فائلیں بھیجی گئیں، آخری بار {d}۔\n\nاگر غلطی سے یہ کوڈ لکھا ہے تو واپس جائیں۔ مزید تصاویر یا ویڈیوز شامل کرنی ہیں تو جاری رکھیں۔',
+    addMore:'ہاں، مزید تصاویر یا ویڈیوز شامل کریں', goBack:'نہیں، واپس جائیں', back:'واپس', showName:'یہ نام تصویر یا ویڈیو میں دکھائیں:',
+    group:'{n} عطیہ دہندگان کے لیے تقسیم', groupText:'ایک ہی تصاویر اور ویڈیوز سب کو جائیں گی۔', notes:'ہدایات',
+    redo:'مرسی اپیل نے یہ دوبارہ کرنے کو کہا ہے:', takePhoto:'تصویر یا ویڈیو بنائیں', fromPhone:'فون سے منتخب کریں',
+    note:'مرسی اپیل کے لیے پیغام (اختیاری)', save:'محفوظ کریں اور {n} فائلیں بھیجیں', tooBig:'فائل بہت بڑی ہے (20 MB سے زیادہ)۔ چھوٹی ویڈیو بنائیں۔',
+    saved:'آپ کے فون میں محفوظ ہو گیا ✓', savedOnline:'بھیجا جا رہا ہے۔ آپ ایپ بند کر سکتے ہیں: بھیجنا جاری رہے گا۔', savedOffline:'سگنل آنے پر یہ خود بخود بھیج دیا جائے گا۔ آپ ایپ بند کر سکتے ہیں۔',
+    another:'دوسرے پروجیکٹ کے لیے اپ لوڈ کریں', addMoreTo:'{c} میں مزید شامل کریں', ready:'تیار', waiting:'انتظار', uploading:'بھیجا جا رہا ہے…', sent:'بھیج دیا ✓', failed:'مسئلہ',
+    files:'{n} فائلیں', jobError:'توجہ درکار ہے:', removeFile:'یہ فائل ہٹائیں', tryAgain:'دوبارہ کوشش کریں', deleteSend:'یہ بھیجنا ختم کریں',
+    stWaiting:'چیک ہو رہا ہے', stApproved:'منظور', stRedo:'دوبارہ کریں', stQueued:'اس فون میں', signout:'سائن آؤٹ', signedOut:'بھیجنا جاری رکھنے کے لیے دوبارہ سائن اِن کریں۔',
+    leave:'کچھ فائلیں ابھی محفوظ نہیں ہوئیں۔' }
+};
+let lang = localStorage.getItem('ma_lang') || 'en';
+const t = (k, v) => { let s = (T[lang] || T.en)[k] || T.en[k] || k; Object.keys(v || {}).forEach(x => { s = s.split('{' + x + '}').join(v[x]); }); return s; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = document.getElementById('app'), net = document.getElementById('net');
+const Q = window.MAQueue;
+const TYPES = ['WP', 'UGS', 'QRB', 'MAD', 'UGF', 'JHL', 'FFP', 'MOR', 'SND', 'KPK', 'OTH'];
+function normCode(s) {
+  const m = String(s || '').toUpperCase().replace(/[‐-―]/g, '-').replace(/[\s_]+/g, '').match(/^MA-?([A-Z]{2,4})-?(\d{1,7})$/);
+  return m && TYPES.includes(m[1]) ? 'MA-' + m[1] + '-' + String(parseInt(m[2], 10)).padStart(4, '0') : '';
+}
+const when = iso => iso ? new Date(iso).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const mb = n => (n / 1048576).toFixed(1) + ' MB';
+
+let session = null, codes = [], mine = [], box = [], progress = null, view = 'home', current = null, picks = [], noteText = '', fromList = false, installEvt = null;
+
+/* ---------------- data ---------------- */
+async function api(action, payload) { return Q.call(window.MA_CONFIG.apiUrl, action, Object.assign({ token: session && session.token }, payload || {})); }
+async function refresh() {
+  box = await Q.outbox();
+  if (navigator.onLine && session) {
+    try { codes = await api('workerCodes'); await Q.kvSet('codes', { list: codes, at: new Date().toISOString() }); } catch (e) { if (e.auth) return signedOut(); }
+    try { mine = await api('mySubmissions'); await Q.kvSet('mine', mine); } catch (e) {}
+  }
+}
+function signedOut() { session = null; Q.kvSet('session', null); localStorage.removeItem('ma_session'); view = 'login'; render(t('signedOut')); }
+const codeInfo = c => codes.find(x => x.code === c);
+// only sends still on the phone: finished ones are already in the server's count
+function localCount(code) { return box.filter(j => j.code === code && j.state !== 'done').reduce((n, j) => n + (j.fileCount || j.files.length), 0); }
+
+/* ---------------- sending ---------------- */
+async function kick() {
+  try { const reg = await navigator.serviceWorker.ready; if (reg.sync) await reg.sync.register('ma-upload'); } catch (e) {}
+  if (!navigator.onLine) return drawNet();
+  await Q.processQueue(p => { progress = p; drawNet(); if (view === 'home') renderHome(); });
+  progress = null;
+  await refresh(); drawNet(); if (view === 'home') renderHome();
+}
+function drawNet() {
+  const waitingJobs = box.filter(j => j.state !== 'done');
+  const files = waitingJobs.flatMap(j => j.files), sentFiles = files.filter(f => f.state === 'sent').length;
+  net.classList.remove('hidden', 'on', 'off', 'busy');
+  if (!session) return net.classList.add('hidden');
+  if (!navigator.onLine) { net.className = 'net off'; net.innerHTML = `<span>${esc(t('offline'))}${waitingJobs.length ? ' · ' + esc(t('waitingN', { n: waitingJobs.length })) : ''}</span>`; return; }
+  if (progress && waitingJobs.length) { net.className = 'net busy'; net.innerHTML = `<span>${esc(t('sendingN', { a: sentFiles + 1, b: files.length }))}</span>`; return; }
+  if (waitingJobs.length) { net.className = 'net off'; net.innerHTML = `<span>${esc(t('waitingN', { n: waitingJobs.length }))}</span><button id="sendnow">${esc(t('sendNow'))}</button>`;
+    net.querySelector('#sendnow').onclick = kick; return; }
+  net.className = 'net on'; net.innerHTML = `<span>${esc(t('allSent'))}</span>`;
+}
+
+/* ---------------- screens ---------------- */
+function render(err) {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  drawNet();
+  if (!session) return renderLogin(err);
+  ({ home: renderHome, already: renderAlready, project: renderProject, saved: renderSaved })[view](err);
+}
+
+function renderLogin(err) {
+  app.innerHTML = `<h1>${esc(t('signin'))}</h1>${err ? `<div class="msg err">${esc(err)}</div>` : ''}
+    <label for="nm">${esc(t('name'))}</label><input id="nm" autocomplete="username">
+    <label for="pn">${esc(t('pin'))}</label><input id="pn" type="password" inputmode="numeric" autocomplete="current-password">
+    <button class="btn mag" id="go">${esc(t('signin'))}</button><p class="mut">${esc(t('needNet'))}</p>`;
+  app.querySelector('#go').onclick = async () => {
+    const b = app.querySelector('#go'); b.disabled = true;
+    try {
+      const d = await Q.call(window.MA_CONFIG.apiUrl, 'workerLogin', { name: app.querySelector('#nm').value, pin: app.querySelector('#pn').value });
+      session = { token: d.token, name: d.name };
+      await Q.kvSet('session', session); await Q.kvSet('needsLogin', false); localStorage.setItem('ma_session', '1');
+      view = 'home'; await refresh(); render(); kick();
+    } catch (e) { renderLogin(e.offline ? t('needNet') : e.message); }
+  };
+}
+
+function renderHome(err) {
+  const waiting = box.filter(j => j.state !== 'done');
+  const localDone = box.filter(j => j.state === 'done');
+  const sentCodes = Array.from(new Set(mine.map(m => m.code).concat(localDone.map(j => j.code))));
+  app.innerHTML = `<h1>${esc(t('upload'))}</h1>${err ? `<div class="msg err">${esc(err)}</div>` : ''}
+    <label for="codein">${esc(t('typeCode'))}</label>
+    <input id="codein" class="codebox" placeholder="MA-WP-0490" autocapitalize="characters" autocomplete="off">
+    <button class="btn mag" id="open">${esc(t('open'))}</button>
+    ${installEvt ? `<button class="btn line" id="inst">${esc(t('install'))}</button>` : ''}
+    ${waiting.length ? `<h2>${esc(t('waitingTitle'))}</h2>${waiting.map(jobCard).join('')}` : ''}
+    ${sentCodes.length ? `<h2>${esc(t('sentTitle'))}</h2><p class="mut">${esc(t('tapAdd'))}</p>${sentCodes.map(sentCard).join('')}` : ''}
+    <p style="margin-top:28px"><a href="#" id="so" class="mut">${esc(t('signout'))} (${esc(session.name)})</a></p>`;
+  const go = (v, list) => openCode(v, list);
+  app.querySelector('#open').onclick = () => go(app.querySelector('#codein').value, false);
+  app.querySelector('#codein').onkeydown = e => { if (e.key === 'Enter') go(e.target.value, false); };
+  app.querySelectorAll('[data-open]').forEach(el => el.onclick = () => go(el.dataset.open, true));
+  app.querySelectorAll('[data-rm]').forEach(b => b.onclick = async e => { e.stopPropagation(); await Q.removeFile(b.dataset.rm); await Q.retryJob(b.dataset.job); box = await Q.outbox(); renderHome(); kick(); });
+  app.querySelectorAll('[data-retry]').forEach(b => b.onclick = async e => { e.stopPropagation(); await Q.retryJob(b.dataset.retry); box = await Q.outbox(); kick(); });
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = async e => { e.stopPropagation(); await Q.removeJob(b.dataset.del); box = await Q.outbox(); renderHome(); drawNet(); });
+  const inst = app.querySelector('#inst'); if (inst) inst.onclick = async () => { installEvt.prompt(); installEvt = null; renderHome(); };
+  app.querySelector('#so').onclick = e => { e.preventDefault(); signedOut(); };
+}
+function jobCard(j) {
+  const sent = j.files.filter(f => f.state === 'sent').length;
+  const pct = j.files.length ? Math.round(sent / j.files.length * 100) : 0;
+  const bad = j.files.filter(f => f.state === 'error');
+  return `<div class="card"><div><span class="code">${esc(j.code)}</span>
+      <span class="pill ${j.state === 'error' ? 'p-bad' : 'p-wait'}">${esc(j.state === 'error' ? t('failed') : t('stQueued'))}</span></div>
+    <div class="mut">${esc(t('files', { n: j.files.length }))} · ${esc(when(j.createdAt))}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${j.state === 'error' ? `<div class="msg err">${esc(t('jobError'))}\n${esc(j.error)}</div>
+      ${bad.map(f => `<button class="btn small danger" data-rm="${esc(f.id)}" data-job="${esc(j.id)}">${esc(t('removeFile'))}: ${esc(f.name)}</button>`).join('')}
+      <button class="btn small line" data-retry="${esc(j.id)}">${esc(t('tryAgain'))}</button><button class="btn small danger" data-del="${esc(j.id)}">${esc(t('deleteSend'))}</button>` : ''}</div>`;
+}
+function sentCard(code) {
+  const m = mine.find(x => x.code === code), c = codeInfo(code);
+  const n = (m ? m.files : 0), st = m ? { waiting: ['p-wait', t('stWaiting')], approved: ['p-ok', t('stApproved')], redo: ['p-bad', t('stRedo')] }[m.status] || ['p-busy', m.status] : ['p-busy', t('sent')];
+  return `<div class="card" role="button" tabindex="0" data-open="${esc(code)}"><div><span class="code">${esc(code)}</span><span class="pill ${st[0]}">${esc(st[1])}</span></div>
+    ${c ? `<div>${esc(c.type_name)} · ${esc([c.location, c.country].filter(Boolean).join(', '))}</div>` : ''}
+    <div class="mut">${n ? esc(t('files', { n })) + ' · ' : ''}${esc(when(m ? m.last_at : ''))}</div>
+    ${m && m.review_note ? `<div class="msg err">${esc(t('redo'))}\n${esc(m.review_note)}</div>` : ''}</div>`;
+}
+
+async function openCode(v, fromMyList) {
+  const code = normCode(v);
+  if (!code) return renderHome(t('notCode'));
+  let c = codeInfo(code);
+  if (navigator.onLine) {
+    try { c = await api('checkCode', { code }); const i = codes.findIndex(x => x.code === code); if (i >= 0) codes[i] = c; else codes.push(c); }
+    catch (e) { if (e.auth) return signedOut(); if (!e.offline) return renderHome(e.message); }
+  }
+  fromList = fromMyList;
+  current = c || { code, unknown: true };
+  picks = []; noteText = '';
+  const sentBefore = (c ? c.files_sent : 0) + localCount(code);
+  if (current.unknown) { view = 'project'; return renderProject(); }
+  view = sentBefore && c.status !== 'rejected' && !fromMyList ? 'already' : 'project';
+  render();
+}
+
+function renderAlready() {
+  const c = current, n = (c.files_sent || 0) + localCount(c.code);
+  const last = [c.last_sent_at].concat(box.filter(j => j.code === c.code).map(j => j.createdAt)).filter(Boolean).sort().pop();
+  app.innerHTML = `<h1><span class="code">${esc(c.code)}</span></h1><div>${esc(c.type_name)} · ${esc([c.location, c.country].filter(Boolean).join(', '))}</div>
+    <div class="msg warn"><b>${esc(t('already'))}</b>\n${esc(t('alreadyText', { n, d: when(last) }))}</div>
+    <button class="btn mag" id="more">${esc(t('addMore'))}</button><button class="btn line" id="no">${esc(t('goBack'))}</button>`;
+  app.querySelector('#more').onclick = () => { view = 'project'; render(); };
+  app.querySelector('#no').onclick = () => { view = 'home'; render(); };
+}
+
+function renderProject() {
+  const c = current;
+  app.innerHTML = `<button class="btn line small" id="back">‹ ${esc(t('back'))}</button>
+    <h1><span class="code">${esc(c.code)}</span></h1>
+    ${c.unknown ? `<div class="msg warn">${esc(t('unknownOffline'))}</div>` : `<div>${esc(c.type_name)} · ${esc([c.location, c.country].filter(Boolean).join(', '))}</div>`}
+    ${c.review_note ? `<div class="msg err"><b>${esc(t('redo'))}</b>\n${esc(c.review_note)}</div>` : ''}
+    ${c.kind === 'single' && c.placard ? `<div class="slip">${esc(t('showName'))}<b>${esc(c.placard)}</b></div>` : ''}
+    ${c.kind === 'group' ? `<div class="slip"><b>${esc(t('group', { n: c.donor_count }))}</b>${esc(t('groupText'))}</div>` : ''}
+    ${c.notes ? `<div class="card"><b>${esc(t('notes'))}</b><div>${esc(c.notes)}</div></div>` : ''}
+    <button class="btn teal" id="cam">${esc(t('takePhoto'))}</button>
+    <button class="btn line" id="gal">${esc(t('fromPhone'))}</button>
+    <input type="file" id="camIn" accept="image/*,video/*" capture="environment" class="hidden">
+    <input type="file" id="galIn" accept="image/*,video/*" multiple class="hidden">
+    <div class="grid" id="grid"></div>
+    <label for="note">${esc(t('note'))}</label><textarea id="note">${esc(noteText)}</textarea>
+    <button class="btn mag" id="save"></button>`;
+  const q = s => app.querySelector(s);
+  q('#back').onclick = () => { picks.forEach(p => URL.revokeObjectURL(p.url)); picks = []; view = 'home'; render(); };
+  q('#cam').onclick = () => q('#camIn').click(); q('#gal').onclick = () => q('#galIn').click();
+  q('#camIn').onchange = e => { add(e.target.files, 'camera'); e.target.value = ''; };
+  q('#galIn').onchange = e => { add(e.target.files, 'gallery'); e.target.value = ''; };
+  q('#note').oninput = e => { noteText = e.target.value; };
+  q('#save').onclick = save;
+  drawPicks();
+}
+function add(list, capture) {
+  for (const f of list) {
+    if (!/^(image|video)\//.test(f.type)) continue;
+    picks.push({ id: Q.uid(), blob: f, name: f.name, type: f.type, capture, url: URL.createObjectURL(f), tooBig: f.size > 20 * 1048576 });
+  }
+  drawPicks();
+}
+function drawPicks() {
+  const g = app.querySelector('#grid'); if (!g) return;
+  g.innerHTML = picks.map(p => `<div class="th" data-id="${p.id}">${/^video/.test(p.type) ? `<video src="${p.url}" muted playsinline preload="metadata"></video>` : `<img src="${p.url}" alt="">`}
+    <button class="x" aria-label="Remove">×</button><div class="st" style="${p.tooBig ? 'background:#b3261e' : ''}">${esc(p.tooBig ? t('tooBig') : (/^video/.test(p.type) ? 'Video ' + mb(p.blob.size) : t('ready')))}</div></div>`).join('');
+  g.querySelectorAll('.x').forEach(b => b.onclick = () => { const id = b.closest('.th').dataset.id; const p = picks.find(x => x.id === id); URL.revokeObjectURL(p.url); picks = picks.filter(x => x.id !== id); drawPicks(); });
+  const n = picks.filter(p => !p.tooBig).length, b = app.querySelector('#save');
+  b.textContent = t('save', { n }); b.disabled = !n;
+}
+async function save() {
+  const b = app.querySelector('#save'); b.disabled = true;
+  const good = picks.filter(p => !p.tooBig);
+  try {
+    await Q.queueSend(current.code, noteText, good.map(p => ({ blob: p.blob, name: p.name, type: p.type, capture: p.capture })));
+  } catch (e) { b.disabled = false; return app.insertAdjacentHTML('beforeend', `<div class="msg err">${esc(e.message || 'Phone storage is full')}</div>`); }
+  picks.forEach(p => URL.revokeObjectURL(p.url)); picks = [];
+  box = await Q.outbox(); view = 'saved'; render(); kick();
+}
+function renderSaved() {
+  app.innerHTML = `<div class="done"><div class="tick">✓</div><h1>${esc(t('saved'))}</h1>
+    <p>${esc(navigator.onLine ? t('savedOnline') : t('savedOffline'))}</p>
+    <button class="btn line" id="more">${esc(t('addMoreTo', { c: current.code }))}</button>
+    <button class="btn mag" id="again">${esc(t('another'))}</button></div>`;
+  app.querySelector('#more').onclick = () => { view = 'project'; render(); };
+  app.querySelector('#again').onclick = () => { view = 'home'; render(); };
+}
+
+/* ---------------- start ---------------- */
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { lang = b.dataset.lang; localStorage.setItem('ma_lang', lang); render(); });
+window.addEventListener('online', () => { drawNet(); kick(); });
+window.addEventListener('offline', drawNet);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (view === 'home' && session) renderHome(); });
+window.addEventListener('beforeunload', e => { if (view === 'project' && picks.length) { e.preventDefault(); e.returnValue = t('leave'); } });
+(async () => {
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('sw.js'); } catch (e) {}
+    navigator.serviceWorker.addEventListener('message', async ev => { if (ev.data && ev.data.type === 'queue-updated') { box = await Q.outbox(); drawNet(); if (view === 'home') renderHome(); } });
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the phone not to clear saved files
+  await Q.kvSet('config', { apiUrl: window.MA_CONFIG.apiUrl });
+  session = await Q.kvGet('session');
+  if (session && await Q.kvGet('needsLogin')) session = null;
+  const cached = await Q.kvGet('codes'); codes = cached ? cached.list : [];
+  mine = (await Q.kvGet('mine')) || [];
+  box = await Q.outbox();
+  render();
+  if (session) { await refresh(); render(); kick(); setInterval(() => { if (navigator.onLine && box.some(j => j.state !== 'done')) kick(); }, 60000); }
+  try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync) await reg.periodicSync.register('ma-upload', { minInterval: 15 * 60 * 1000 }); } catch (e) {}
+})();
+}
+</script>
+</body>
+</html>
